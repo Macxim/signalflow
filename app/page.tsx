@@ -1,20 +1,23 @@
 'use client';
 
-import { useState } from 'react';
-import { generateContent } from './actions/generate';
-import type { GeneratedContent, FormData } from '@/lib/types';
+import { useState, useRef } from 'react';
+import { performResearch, generateDrafts } from './actions/generate';
+import type { GeneratedContent, FormData, ResearchOutput } from '@/lib/types';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Home() {
-  const [step, setStep] = useState<'input' | 'processing' | 'results'>('input');
+  const [step, setStep] = useState<'input' | 'researching' | 'drafting' | 'results'>('input');
   const [formData, setFormData] = useState<FormData>({
     topic: '',
     audience: '',
     tone: 'professional',
   });
   const [results, setResults] = useState<GeneratedContent | null>(null);
+  const [researchData, setResearchData] = useState<ResearchOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showSources, setShowSources] = useState(false);
+  const [showDebug, setShowDebug] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const handleGenerate = async () => {
     if (!formData.topic.trim() || !formData.audience.trim()) {
@@ -23,21 +26,73 @@ export default function Home() {
     }
 
     setError(null);
-    setStep('processing');
+    setStep('researching');
 
-    const response = await generateContent(formData);
+    try {
+      // Step 1: Research
+      const researchRes = await performResearch(formData);
+      if (!researchRes.success || !researchRes.data) throw new Error(researchRes.error);
 
-    if (response.success && response.data) {
-      setResults(response.data);
+      setResearchData(researchRes.data);
+      setStep('drafting');
+
+      // Step 2: Drafting
+      const draftsRes = await generateDrafts(formData, researchRes.data);
+      if (!draftsRes.success || !draftsRes.data) throw new Error(draftsRes.error);
+
+      setResults({
+        research: researchRes.data,
+        ...draftsRes.data
+      });
       setStep('results');
-    } else {
-      setError(response.error || 'Something went wrong');
+
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong');
       setStep('input');
     }
   };
 
-  const copyToClipboard = (text: string) => {
+  const copyToClipboard = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  const handleExport = () => {
+    if (!results) return;
+
+    const markdown = `# SignalFlow Report: ${formData.topic}
+
+## Research Insights
+${results.research.keyPoints.map(p => `- ${p}`).join('\n')}
+
+### Statistics
+${results.research.statistics.map(s => `- ${s}`).join('\n')}
+
+### Trends
+${results.research.trends.map(t => `- ${t}`).join('\n')}
+
+## LinkedIn Post
+${results.linkedin}
+
+## Twitter Thread
+${results.twitter.join('\n\n---\n\n')}
+
+## Blog Outline: ${results.blog.title}
+${results.blog.outline.map(s => `### ${s.section}\n${s.points.map(p => `- ${p}`).join('\n')}`).join('\n\n')}
+
+## Sources
+${results.research.rawSources?.map(s => `- [${s.title}](${s.url})`).join('\n')}
+    `;
+
+    const blob = new Blob([markdown], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `signalflow-report-${new Date().toISOString().split('T')[0]}.md`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
   };
 
   return (
@@ -128,20 +183,46 @@ export default function Home() {
           </motion.div>
         )}
 
-        {/* PROCESSING STATE */}
-        {step === 'processing' && (
+        {/* LOADING STATES */}
+        {(step === 'researching' || step === 'drafting') && (
           <motion.div
-            key="processing"
+            key="loading"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="min-h-screen flex flex-col items-center justify-center p-6"
           >
             <div className="w-16 h-16 border-4 border-zinc-200 border-t-zinc-900 rounded-full animate-spin mb-8"></div>
-            <h2 className="text-2xl font-semibold text-zinc-900 mb-2">Crafting your content</h2>
-            <p className="text-zinc-500 max-w-sm text-center">
-              Our agents are researching {formData.topic} and adapting it for your audience.
-            </p>
+
+            <AnimatePresence mode="wait">
+              {step === 'researching' ? (
+                <motion.div
+                  key="researching"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="text-center"
+                >
+                  <h2 className="text-2xl font-semibold text-zinc-900 mb-2">Analyzing the web</h2>
+                  <p className="text-zinc-500 max-w-sm">
+                    Gathering stats, trends, and insights for {formData.topic}...
+                  </p>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="drafting"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="text-center"
+                >
+                  <h2 className="text-2xl font-semibold text-zinc-900 mb-2">Drafting content</h2>
+                  <p className="text-zinc-500 max-w-sm">
+                    Writing LinkedIn posts, Thread, and Blog outline...
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </motion.div>
         )}
 
@@ -156,15 +237,28 @@ export default function Home() {
             <nav className="fixed top-0 w-full bg-white/80 backdrop-blur-md border-b border-zinc-100 z-50">
               <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
                 <span className="font-bold text-lg tracking-tight">SignalFlow</span>
-                <button
-                  onClick={() => {
-                    setStep('input');
-                    setResults(null);
-                  }}
-                  className="text-sm font-medium text-zinc-600 hover:text-zinc-900 transition-colors"
-                >
-                  Start Over
-                </button>
+                <div className="flex items-center gap-4">
+                  <button
+                    onClick={handleExport}
+                    className="text-sm font-medium text-zinc-600 hover:text-zinc-900 transition-colors flex items-center gap-2"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Download Report
+                  </button>
+                  <div className="h-4 w-px bg-zinc-200"></div>
+                  <button
+                    onClick={() => {
+                      setStep('input');
+                      setResults(null);
+                      setResearchData(null);
+                    }}
+                    className="text-sm font-medium text-zinc-600 hover:text-zinc-900 transition-colors"
+                  >
+                    Start Over
+                  </button>
+                </div>
               </div>
             </nav>
 
@@ -234,7 +328,7 @@ export default function Home() {
                     )}
                   </div>
 
-                  <div className="grid gap-8 pt-8">
+                  <div className="grid gap-8 pt-8 border-t border-zinc-200 mb-0">
                     {/* Collapsible Sources */}
                     {results.research.rawSources && results.research.rawSources.length > 0 && (
                       <div>
@@ -312,10 +406,16 @@ export default function Home() {
                        LinkedIn
                     </h3>
                     <button
-                      onClick={() => copyToClipboard(results.linkedin)}
-                      className="text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-900 px-3 py-1.5 rounded-full transition-colors"
+                      onClick={() => copyToClipboard(results.linkedin, 'linkedin')}
+                      className="text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-900 px-3 py-1.5 rounded-full transition-colors flex items-center gap-2"
                     >
-                      Copy Text
+                      {copiedId === 'linkedin' ? (
+                        <>
+                          <span className="text-green-600">✓</span> Copied
+                        </>
+                      ) : (
+                        'Copy Text'
+                      )}
                     </button>
                   </div>
                   <div className="bg-white rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-zinc-100 overflow-hidden">
@@ -333,10 +433,16 @@ export default function Home() {
                        X / Twitter Thread
                     </h3>
                     <button
-                      onClick={() => copyToClipboard(results.twitter.join('\n\n'))}
-                      className="text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-900 px-3 py-1.5 rounded-full transition-colors"
+                      onClick={() => copyToClipboard(results.twitter.join('\n\n'), 'twitter')}
+                      className="text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-900 px-3 py-1.5 rounded-full transition-colors flex items-center gap-2"
                     >
-                      Copy All
+                      {copiedId === 'twitter' ? (
+                        <>
+                          <span className="text-green-600">✓</span> Copied
+                        </>
+                      ) : (
+                        'Copy All'
+                      )}
                     </button>
                   </div>
                   <div className="space-y-4">
@@ -382,8 +488,36 @@ export default function Home() {
                 </div>
               </section>
 
-              <div className="h-32 flex items-center justify-center text-zinc-400 text-sm">
-                Generated with SignalFlow
+              <div className="pt-24 pb-12 border-t border-zinc-100">
+                <div className="flex flex-col items-center justify-center gap-4">
+                  <p className="text-zinc-400 text-sm">
+                    Generated with SignalFlow
+                  </p>
+
+                  <button
+                    onClick={() => setShowDebug(!showDebug)}
+                    className="text-xs text-zinc-300 hover:text-zinc-500 transition-colors font-mono"
+                  >
+                    {showDebug ? 'Hide Debug Info' : 'Show Debug Info'}
+                  </button>
+
+                  {showDebug && (
+                    <div className="w-full max-w-4xl bg-zinc-900 rounded-xl p-6 overflow-hidden mt-4">
+                      <div className="flex items-center justify-between mb-4">
+                         <h4 className="text-zinc-400 text-xs uppercase tracking-wider font-bold">Raw Response Data</h4>
+                         <button
+                           onClick={() => copyToClipboard(JSON.stringify(results, null, 2), 'debug')}
+                           className="text-[10px] text-zinc-500 hover:text-white transition-colors"
+                         >
+                           {copiedId === 'debug' ? 'Copied!' : 'Copy JSON'}
+                         </button>
+                      </div>
+                      <pre className="text-[10px] text-zinc-500 font-mono overflow-auto max-h-[400px] leading-relaxed">
+                        {JSON.stringify(results, null, 2)}
+                      </pre>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </motion.div>
