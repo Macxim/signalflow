@@ -12,6 +12,7 @@ export default function Home() {
     audience: '',
     tone: 'professional',
   });
+  const [clientId, setClientId] = useState<string>('indie-saas-founder');
   const [results, setResults] = useState<GeneratedContent | null>(null);
   const [researchData, setResearchData] = useState<ResearchOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -36,8 +37,8 @@ export default function Home() {
       setResearchData(researchRes.data);
       setStep('drafting');
 
-      // Step 2: Drafting
-      const draftsRes = await generateDrafts(formData, researchRes.data);
+      // Step 2: Drafting with Client Profile
+      const draftsRes = await generateDrafts(formData, researchRes.data, clientId);
       if (!draftsRes.success || !draftsRes.data) throw new Error(draftsRes.error);
 
       setResults({
@@ -168,6 +169,33 @@ ${results.research.rawSources?.map(s => `- [${s.title}](${s.url})`).join('\n')}
                     ))}
                   </div>
                 </div>
+
+                <div className="group">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-2 ml-1">
+                    Select Voice Profile
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {[
+                      { id: 'indie-saas-founder', label: 'Indie SaaS Founder', desc: 'Casual, direct, "I" statements' },
+                      { id: 'enterprise-insurance', label: 'Enterprise Insurance', desc: 'Formal, compliant, "We" statements' },
+                    ].map((profile) => (
+                      <button
+                         key={profile.id}
+                         onClick={() => setClientId(profile.id)}
+                         className={`p-4 rounded-xl text-left transition-all border ${
+                           clientId === profile.id
+                             ? 'bg-zinc-900 border-zinc-900 text-white shadow-lg'
+                             : 'bg-white border-zinc-200 text-zinc-600 hover:border-zinc-300'
+                         }`}
+                      >
+                        <div className="font-semibold text-sm mb-0.5">{profile.label}</div>
+                        <div className={`text-xs ${clientId === profile.id ? 'text-zinc-400' : 'text-zinc-400'}`}>
+                          {profile.desc}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               <div className="pt-4">
@@ -218,7 +246,7 @@ ${results.research.rawSources?.map(s => `- [${s.title}](${s.url})`).join('\n')}
                 >
                   <h2 className="text-2xl font-semibold text-zinc-900 mb-2">Drafting content</h2>
                   <p className="text-zinc-500 max-w-sm">
-                    Writing LinkedIn posts, Thread, and Blog outline...
+                    Applying {clientId === 'indie-saas-founder' ? 'Founder' : 'Enterprise'} voice...
                   </p>
                 </motion.div>
               )}
