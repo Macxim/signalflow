@@ -4,7 +4,7 @@ import { runResearchAgent } from '@/lib/agents/research';
 import { linkedInAgent } from '@/lib/agents/profiles/linkedin';
 import { twitterAgent } from '@/lib/agents/profiles/twitter';
 import { blogAgent } from '@/lib/agents/profiles/blog';
-import { indieSaaSFounder, enterpriseInsurance } from '@/lib/agents/clients/examples';
+import { indieSaaSFounder, enterpriseInsurance } from '@/lib/agents/clients/profile-list';
 import { executeAgent } from '@/lib/agents/executor';
 import { FormData, ResearchOutput } from '@/lib/types';
 import { z } from 'zod';

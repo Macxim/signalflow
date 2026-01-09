@@ -4,6 +4,8 @@ import { useState, useRef } from 'react';
 import { performResearch, generateDrafts } from './actions/generate';
 import type { GeneratedContent, FormData, ResearchOutput } from '@/lib/types';
 import { motion, AnimatePresence } from 'framer-motion';
+import { VoiceProfilePicker } from '@/components/voice-profile-picker';
+import { profilesList } from '@/lib/agents/clients/profile-list';
 
 export default function Home() {
   const [step, setStep] = useState<'input' | 'researching' | 'drafting' | 'results'>('input');
@@ -170,32 +172,10 @@ ${results.research.rawSources?.map(s => `- [${s.title}](${s.url})`).join('\n')}
                   </div>
                 </div>
 
-                <div className="group">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-2 ml-1">
-                    Select Voice Profile
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {[
-                      { id: 'indie-saas-founder', label: 'Indie SaaS Founder', desc: 'Casual, direct, "I" statements' },
-                      { id: 'enterprise-insurance', label: 'Enterprise Insurance', desc: 'Formal, compliant, "We" statements' },
-                    ].map((profile) => (
-                      <button
-                         key={profile.id}
-                         onClick={() => setClientId(profile.id)}
-                         className={`p-4 rounded-xl text-left transition-all border ${
-                           clientId === profile.id
-                             ? 'bg-zinc-900 border-zinc-900 text-white shadow-lg'
-                             : 'bg-white border-zinc-200 text-zinc-600 hover:border-zinc-300'
-                         }`}
-                      >
-                        <div className="font-semibold text-sm mb-0.5">{profile.label}</div>
-                        <div className={`text-xs ${clientId === profile.id ? 'text-zinc-400' : 'text-zinc-400'}`}>
-                          {profile.desc}
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <VoiceProfilePicker
+                  selectedId={clientId}
+                  onSelect={setClientId}
+                />
               </div>
 
               <div className="pt-4">
@@ -246,7 +226,7 @@ ${results.research.rawSources?.map(s => `- [${s.title}](${s.url})`).join('\n')}
                 >
                   <h2 className="text-2xl font-semibold text-zinc-900 mb-2">Drafting content</h2>
                   <p className="text-zinc-500 max-w-sm">
-                    Applying {clientId === 'indie-saas-founder' ? 'Founder' : 'Enterprise'} voice...
+                    Applying {profilesList.find(p => p.id === clientId)?.name || 'selected'} voice...
                   </p>
                 </motion.div>
               )}
@@ -291,6 +271,44 @@ ${results.research.rawSources?.map(s => `- [${s.title}](${s.url})`).join('\n')}
             </nav>
 
             <div className="max-w-5xl mx-auto px-6 py-24 space-y-16">
+
+              {/* RESULTS SUMMARY SECTION */}
+              <section className="animate-in fade-in slide-in-from-bottom-4 duration-700">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                  {[
+                    { label: 'Topic', value: formData.topic, icon: (
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      </svg>
+                    )},
+                    { label: 'Audience', value: formData.audience, icon: (
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                      </svg>
+                    )},
+                    { label: 'Tone', value: formData.tone, icon: (
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                    )},
+                    { label: 'Profile', value: profilesList.find(p => p.id === clientId)?.name || clientId, icon: (
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                      </svg>
+                    )},
+                  ].map((item, i) => (
+                    <div key={i} className="bg-zinc-800 border border-zinc-700 rounded-2xl p-4 transition-all">
+                      <div className="flex items-center gap-2 mb-1.5 text-zinc-300">
+                        {item.icon}
+                        <span className="text-[10px] font-bold uppercase tracking-wider">{item.label}</span>
+                      </div>
+                      <div className="text-sm font-semibold text-zinc-50 line-clamp-2">
+                        {item.value || 'Not specified'}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
 
               {/* RESEARCH SECTION ENHANCED */}
               <section>

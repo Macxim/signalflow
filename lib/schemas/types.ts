@@ -22,7 +22,6 @@ export type AgentProfile = z.infer<typeof AgentProfileSchema>;
 export const ClientProfileSchema = z.object({
   id: z.string(),
   name: z.string(),
-
   brandVoice: z.object({
     tone: z.string(),
     personality: z.array(z.string()),
@@ -30,34 +29,36 @@ export const ClientProfileSchema = z.object({
     dont: z.array(z.string()),
     examplePhrases: z.array(z.string()).optional(),
   }),
-
   audience: z.object({
     roles: z.array(z.string()),
     seniority: z.string().optional(),
     industries: z.array(z.string()).optional(),
     painPoints: z.array(z.string()).optional(),
   }),
-
   contentRules: z.object({
     emoji: z.boolean(),
-    hashtagStyle: z.enum(['none', 'light', 'moderate', 'heavy']),
-    ctaStyle: z.enum(['none', 'soft', 'direct', 'aggressive']),
+    hashtagStyle: z.enum(['none', 'minimal', 'light', 'moderate', 'heavy']),
+    ctaStyle: z.enum(['none', 'soft', 'bridge', 'direct', 'aggressive']),
     maxLength: z.number().optional(),
-    formality: z.enum(['casual', 'business-casual', 'formal', 'corporate']),
+    formality: z.enum(['casual', 'conversational-authoritative', 'business-casual', 'formal', 'corporate']),
     useFirstPerson: z.boolean().default(true),
   }),
-
   compliance: z.object({
     regulated: z.boolean(),
     disclaimers: z.array(z.string()).optional(),
     forbiddenTopics: z.array(z.string()).optional(),
     requiredReviewers: z.array(z.string()).optional(),
   }).optional(),
-
   preferences: z.object({
     preferredCallouts: z.array(z.string()).optional(),
     avoidedPhrases: z.array(z.string()).optional(),
     brandKeywords: z.array(z.string()).optional(),
+    structuralElements: z.array(z.string()).optional(),
+  }).optional(),
+  strategy: z.object({
+    contentPurpose: z.string().optional(),
+    focusAreas: z.array(z.string()).optional(),
+    avoidedFormats: z.array(z.string()).optional(),
   }).optional(),
 });
 
