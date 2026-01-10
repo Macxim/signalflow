@@ -16,10 +16,10 @@ Enter your topic, select your audience and tone, pick a voice profile, and gener
 ## Preview
 
 ### Input Form
-![SignalFlow Input Form](/Signalflow-ui.png)
+<img width="758" height="770" alt="Signalflow-ui" src="https://github.com/user-attachments/assets/79c25eee-a5bc-4eda-be10-4fbcf95df344" />
 
 ### Generated Content
-![SignalFlow Results](/Signalflow-results.png)
+<img width="1484" height="4310" alt="Signalflow-results" src="https://github.com/user-attachments/assets/901f7afe-e5b6-441b-aa10-60f5434f09e4" />
 
 ## Quick Start
 
