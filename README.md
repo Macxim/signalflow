@@ -104,12 +104,19 @@ export const myProfile: ClientProfile = {
 ```
 
 ## Environment Variables
-
 ```env
-ANTHROPIC_API_KEY=your_key_here
-# or
-OPENAI_API_KEY=your_key_here
+# AI Provider (required)
+OPENAI_API_KEY=your_openai_key_here
+
+# Web Search (required)
+TAVILY_API_KEY=your_tavily_key_here
 ```
+
+### Getting API Keys
+
+**OpenAI**: Sign up at [platform.openai.com](https://platform.openai.com)
+
+**Tavily**: Get your API key at [tavily.com](https://tavily.com) - Used for web research to enhance content with current data and insights
 
 ## License
 
