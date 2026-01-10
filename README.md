@@ -1,36 +1,120 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-## Getting Started
+# SignalFlow
 
-First, run the development server:
+Transform ideas into multi-platform content with AI-powered brand voices.
+
+## What It Does
+
+SignalFlow generates on-brand content across different platforms by combining:
+- **Your Topic**: What you want to write about
+- **Your Audience**: Who you're writing for
+- **Tone Selection**: Professional, Casual, Authoritative, or Conversational
+- **Voice Profile**: Choose from 11 pre-built creator personas
+
+Enter your topic, select your audience and tone, pick a voice profile, and generate content that matches your brand.
+
+## Preview
+
+### Input Form
+![SignalFlow Input Form](/Signalflow-ui.png)
+
+### Generated Content
+![SignalFlow Results](/Signalflow-results.png)
+
+## Quick Start
 
 ```bash
+# Install dependencies
+npm install
+
+# Set up your API key
+cp .env.example .env
+# Add your ANTHROPIC_API_KEY or OPENAI_API_KEY
+
+# Run the app
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## How to Use
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Enter your topic** - "The future of remote work..."
+2. **Define your audience** - "Tech Founders, Marketing Managers..."
+3. **Select tone** - Professional, Casual, Authoritative, or Conversational
+4. **Choose voice profile** - Pick from 11 creator personas
+5. **Generate Content** - Get platform-optimized content instantly
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Available Voice Profiles
 
-## Learn More
+| Profile | Best For | Tone |
+|---------|----------|------|
+| **Indie SaaS Founder** | Startup content, builder insights | Casual, direct, no-BS |
+| **Enterprise Insurance** | B2B, regulated industries | Professional, authoritative |
+| **Epiphany Content** | Coaches, transformational content | Bold, insight-driven |
+| **Technical Thought Leader** | Engineering, architecture posts | Analytical, experienced |
+| **LinkedIn Influencer** | Career content, networking | Inspirational, relatable |
+| **Newsletter Curator** | Industry digests, trend analysis | Sharp, opinionated |
+| **Educational YouTuber** | Teaching, tutorials | Enthusiastic, clear |
+| **Twitter Micro-Creator** | Threads, viral insights | Punchy, quotable |
+| **Community Builder** | Member engagement | Inclusive, welcoming |
+| **Contrarian Analyst** | Research, hot takes | Provocative, rigorous |
+| **Lifestyle Personal Brand** | Journey sharing, authenticity | Vulnerable, aspirational |
 
-To learn more about Next.js, take a look at the following resources:
+## Tech Stack
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **TypeScript** - Type-safe code
+- **Zod** - Schema validation
+- **Next.js** - React framework
+- **Anthropic Claude / OpenAI** - AI generation
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project Structure
 
-## Deploy on Vercel
+```
+├── lib/schemas/types.ts       # Type definitions
+├── profiles/
+│   └── client-profiles.tsx    # 11 voice profiles
+├── app/                       # Next.js app
+└── components/                # UI components
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Creating Custom Profiles
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Add your own voice profile in `profiles/client-profiles.tsx`:
+
+```typescript
+export const myProfile: ClientProfile = {
+  id: 'my-profile',
+  name: 'My Brand Voice',
+  brandVoice: {
+    tone: 'friendly and helpful',
+    personality: ['approachable', 'knowledgeable'],
+    do: ['Use clear language', 'Share examples'],
+    dont: ['Use jargon', 'Overpromise'],
+  },
+  audience: {
+    roles: ['founders', 'marketers'],
+  },
+  contentRules: {
+    emoji: true,
+    hashtagStyle: 'light',
+    ctaStyle: 'soft',
+    formality: 'casual',
+    useFirstPerson: true,
+  },
+};
+```
+
+## Environment Variables
+
+```env
+ANTHROPIC_API_KEY=your_key_here
+# or
+OPENAI_API_KEY=your_key_here
+```
+
+## License
+
+MIT
+
+---
+
+**Built for content creators who want consistent, on-brand content across platforms.**
