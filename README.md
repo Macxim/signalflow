@@ -19,7 +19,7 @@ Enter your topic, select your audience and tone, pick a voice profile, and gener
 <img width="758" height="770" alt="Signalflow-ui" src="https://github.com/user-attachments/assets/79c25eee-a5bc-4eda-be10-4fbcf95df344" />
 
 ### Generated Content
-<img width="1484" height="4310" alt="Signalflow-results" src="https://github.com/user-attachments/assets/901f7afe-e5b6-441b-aa10-60f5434f09e4" />
+<img width="1484" height="4310" alt="Signalflow-results" src="https://github.com/user-attachments/assets/9c064b0c-7ca8-42f6-bba8-d6b561647293" />
 
 ## Quick Start
 
